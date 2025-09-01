@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Proyectos - Ryse Renal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb; /* Fondo gris muy claro */
+        }
+        .kpi-card {
+            transition: all 0.3s ease;
+            background-color: #ffffff; /* Tarjetas blancas */
+        }
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.1);
+        }
+        .modal-content {
+            background-color: #ffffff;
+            transition: all 0.3s ease-out;
+        }
+        .project-list-item {
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+        .project-list-item:hover {
+            background-color: #f3f4f6; /* Un gris ligeramente más claro para el hover */
+        }
+        /* Estilo para la barra de scroll */
+        .table-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .table-container::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .table-container::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 10px;
+            border: 2px solid #f1f5f9;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <!-- Encabezado -->
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl font-bold text-gray-900 tracking-tight">RYSE RENAL</h1>
+        </header>
+
+        <!-- Contenedor Principal -->
+        <div id="dashboard-content" class="space-y-8">
+            <!-- Sección de KPIs (Indicadores Clave) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1: Importe Total -->
+                <div class="kpi-card p-6 rounded-xl border border-gray-200 shadow-md">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Importe Total General</p>
+                            <p id="total-amount" class="text-3xl font-bold text-gray-900">$0.00</p>
+                        </div>
+                        <div class="bg-blue-500/10 text-blue-600 rounded-full p-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 2: Número de Proyectos (Clickable) -->
+                <div id="projects-card" class="kpi-card p-6 rounded-xl border border-gray-200 shadow-md cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Proyectos Registrados</p>
+                            <p id="project-count" class="text-3xl font-bold text-gray-900">0</p>
+                        </div>
+                         <div class="bg-blue-500/10 text-blue-600 rounded-full p-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                <!-- Card 3: Importe del Proyecto Seleccionado -->
+                <div class="kpi-card p-6 rounded-xl border border-gray-200 shadow-md">
+                   <div class="flex items-center justify-between">
+                        <div>
+                            <p id="project-total-amount-label" class="text-sm font-medium text-gray-500">Importe del Proyecto</p>
+                            <p id="project-total-amount" class="text-2xl font-bold text-gray-900 truncate">-</p>
+                        </div>
+                         <div class="bg-blue-500/10 text-blue-600 rounded-full p-3">
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                             </svg>
+                        </div>
+                    </div>
+                </div>
+                 <!-- Card 4: Promedio por Concepto -->
+                <div class="kpi-card p-6 rounded-xl border border-gray-200 shadow-md">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-500">Promedio por Concepto</p>
+                            <p id="average-amount" class="text-3xl font-bold text-gray-900">$0.00</p>
+                        </div>
+                        <div class="bg-blue-500/10 text-blue-600 rounded-full p-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m12 0a2 2 0 100-4m0 4a2 2 0 110-4" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contenedor de Gráficos -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Gráfico de Barras -->
+                <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-md">
+                    <h3 id="chart-title" class="text-xl font-semibold text-gray-900 mb-4">Inversión por Proyecto</h3>
+                    <div class="h-96">
+                        <canvas id="projectsChart"></canvas>
+                    </div>
+                </div>
+                 <!-- Gráfico de Líneas Mensual -->
+                <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-md">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-4">Análisis de Gastos Mensuales</h3>
+                    <div class="h-96">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Conceptos Comprimida -->
+            <div class="bg-white p-4 sm:p-6 rounded-xl border border-gray-200 shadow-md">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900">Detalle de Conceptos Facturables</h3>
+                        <div id="current-project-indicator" class="mt-1">
+                            <p class="text-gray-500">Mostrando todos los conceptos</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-container max-h-[500px] overflow-y-auto overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="sticky top-0 bg-gray-50 z-10">
+                            <tr class="border-b-2 border-gray-200">
+                                <th class="p-4 text-sm font-semibold text-gray-600 uppercase tracking-wider">Proyecto</th>
+                                <th class="p-4 text-sm font-semibold text-gray-600 uppercase tracking-wider">Rubro</th>
+                                <th class="p-4 text-sm font-semibold text-gray-600 uppercase tracking-wider">Concepto Facturable</th>
+                                <th class="p-4 text-sm font-semibold text-gray-600 uppercase tracking-wider text-right">Importe</th>
+                                <th class="p-4 text-sm font-semibold text-gray-600 uppercase tracking-wider text-center">Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody id="concepts-table-body" class="divide-y divide-gray-200">
+                            <!-- Contenido se genera dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal para la lista de proyectos -->
+    <div id="projects-modal" class="modal fixed inset-0 bg-black bg-opacity-60 hidden flex items-center justify-center p-4">
+        <div class="modal-content rounded-xl shadow-2xl w-full max-w-2xl transform scale-95 opacity-0 text-gray-800">
+            <div class="flex justify-between items-center p-5 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Seleccione un Proyecto</h3>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <div id="projects-list" class="p-6 max-h-96 overflow-y-auto">
+                <!-- La lista de proyectos se generará aquí -->
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        const projectNames = [
+            "Definición del modelo de negocio y plan estratégico.",
+            "Obtención de la Licencia Sanitaria y Cumplimiento Normativo.",
+            "Selección, Diseño y Habilitación de la Ubicación Estratégica.",
+            "Selección y Plan de Adquisición de Tecnología y Equipo Médico.",
+            "Diseño de la Estrategia de Capital Humano y Plan de Reclutamiento.",
+            "Desarrollo del Manual de Operaciones Clínicas y Administrativas.",
+            "Diseño del Modelo de Experiencia del Paciente y su Plan de Implementación.",
+            "Estructuración del Gobierno Corporativo y Plan Maestro de Ejecución.",
+            "Estructuración del Plan de Expansión y Nuevos Servicios."
+        ];
+
+         const conceptsData = [
+            { proyecto: projectNames[8], rubro: "Hoja de Ruta Estratégica de Crecimiento y Diversificación a 5 Años", concepto: "Análisis de Mercado y Plan de Negocio para la Expansión Regional (Cancún y Campeche)", fecha: "2025-09-01", importe: 1195250.00 },
+            { proyecto: projectNames[8], rubro: "Hoja de Ruta Estratégica de Crecimiento y Diversificación a 5 Años", concepto: "Diseño del Modelo de \"Clínica Satélite\" Replicable", fecha: "2025-10-01", importe: 1180750.00 },
+            { proyecto: projectNames[8], rubro: "Hoja de Ruta Estratégica de Crecimiento y Diversificación a 5 Años", concepto: "Estructuración de la Estrategia para Alianzas con Aseguradoras y Sector Público", fecha: "2025-11-03", importe: 1165000.00 },
+            { proyecto: projectNames[7], rubro: "Planificación Financiera y Marco de Gobernanza Presupuestal", concepto: "Elaboración del Plan Financiero del Proyecto, incluyendo el desglose y la asignación presupuestal por fase y proyecto", fecha: "2025-12-01", importe: 1150250.00 },
+            { proyecto: projectNames[8], rubro: "Hoja de Ruta Estratégica de Crecimiento y Diversificación a 5 Años", concepto: "Plan de Negocio para el Desarrollo de la Unidad de Consulta Externa de Especialidades", fecha: "2025-09-02", importe: 1240500.00 },
+            { proyecto: projectNames[2], rubro: "Desarrollo del Proyecto Arquitectónico Ejecutivo", concepto: "Diseño de las Ingenierías Especializadas (Eléctrica, Hidráulica y Sanitaria)", fecha: "2025-10-02", importe: 1235250.00 },
+            { proyecto: projectNames[8], rubro: "Hoja de Ruta Estratégica de Crecimiento y Diversificación a 5 Años", concepto: "Formulación del Plan de Implementación para el Programa de Hemodiálisis Domiciliaria", fecha: "2025-11-04", importe: 1225000.00 },
+            { proyecto: projectNames[2], rubro: "Desarrollo del Proyecto Arquitectónico Ejecutivo", concepto: "Creación de los Planos Arquitectónicos conforme a la NOM-003-SSA3-2010", fecha: "2025-12-02", importe: 1220750.00 },
+            { proyecto: projectNames[0], rubro: "Modelo Financiero Preliminar", concepto: "Proyección de Flujos de Efectivo y Escenarios Financieros (Pesimista, Realista, Optimista)", fecha: "2025-09-03", importe: 1215500.00 },
+            { proyecto: projectNames[0], rubro: "Análisis Epidemiológico y Justificación de Mercado", concepto: "Informe de Carga Epidemiológica Nacional (ERC) y Proyecciones de Demanda.", fecha: "2025-10-03", importe: 1210250.00 },
+            { proyecto: projectNames[7], rubro: "Establecimiento del Marco de Gobierno del Proyecto", concepto: "Diseño de la Estructura de Gobierno Corporativo para el proyecto (Comités, Roles, Responsabilidades)", fecha: "2025-11-05", importe: 1205000.00 },
+            { proyecto: projectNames[3], rubro: "Análisis Financiero y Estrategia de Adquisición", concepto: "Modelado Comparativo de Costo Total de Propiedad (TCO) para los escenarios de Compra Directa vs. Arrendamiento", fecha: "2025-12-03", importe: 1195000.00 },
+            { proyecto: projectNames[1], rubro: "Gestión del Trámite COFEPRIS-05-123-A", concepto: "Integración y Conformación del Expediente Técnico para la Licencia Sanitaria", fecha: "2025-09-04", importe: 1190250.00 },
+            { proyecto: projectNames[0], rubro: "Estrategia de Precios y Modelo de Ingresos", concepto: "Análisis y Definición de la Estrategia de Precios para el Mercado Privado", fecha: "2025-10-06", importe: 1180750.00 },
+            { proyecto: projectNames[0], rubro: "Diseño de la Propuesta de Valor Única (El Ecosistema RYSE)", concepto: "Estructuración del Modelo de Atención Integral basado en el Mandato Corporativo", fecha: "2025-11-06", importe: 1175500.00 },
+            { proyecto: projectNames[0], rubro: "Estrategia de Precios y Modelo de Ingresos", concepto: "Estructuración del Modelo de Ingresos y Diseño de Paquetes de Servicio", fecha: "2025-12-04", importe: 1165000.00 },
+            { proyecto: projectNames[6], rubro: "Planificación de la Infraestructura Tecnológica y Servicios Futuros", concepto: "Diseño del Plan de Implementación para el futuro Programa de Hemodiálisis Domiciliaria", fecha: "2025-09-05", importe: 1160250.00 },
+            { proyecto: projectNames[0], rubro: "Análisis Competitivo y Posicionamiento Estratégico", concepto: "Documento de Definición de Posicionamiento Estratégico y Ventaja Competitiva", fecha: "2025-10-07", importe: 1150000.00 },
+            { proyecto: projectNames[1], rubro: "Desarrollo e Implementación de Procesos Clínicos Críticos (NOM-003-SSA3-2010)", concepto: "Redacción del Manual de Procedimientos para el Tratamiento y Monitoreo de Agua Grado Hemodiálisis", fecha: "2025-11-07", importe: 1145000.00 },
+            { proyecto: projectNames[0], rubro: "Modelo Financiero Preliminar", concepto: "Estructuración y Estimación de la Inversión Inicial (CAPEX)", fecha: "2025-12-05", importe: 1140250.00 },
+            { proyecto: projectNames[0], rubro: "Modelo Financiero Preliminar", concepto: "Modelado de la Estructura de Costos Operativos (OPEX) y Costo por Sesión", fecha: "2025-09-08", importe: 1135000.00 },
+            { proyecto: projectNames[8], rubro: "Hoja de Ruta Estratégica de Crecimiento y Diversificación a 5 Años", concepto: "Desarrollo del Modelo de Negocio para la Línea de Comercialización B2B", fecha: "2025-10-08", importe: 1125750.00 },
+            { proyecto: projectNames[1], rubro: "Desarrollo e Implementación de Procesos Clínicos Críticos (NOM-003-SSA3-2010)", concepto: "Diseño del Protocolo Detallado para el Reprocesamiento de Filtros Dializadores", fecha: "2025-11-10", importe: 1115500.00 },
+            { proyecto: projectNames[8], rubro: "Hoja de Ruta Estratégica de Crecimiento y Diversificación a 5 Años", concepto: "Estudio de Viabilidad para la Implementación de la Unidad de Servicios de Diagnóstico", fecha: "2025-12-08", importe: 1295250.00 },
+            { proyecto: projectNames[0], rubro: "Análisis FODA y Mitigación de Riesgos", concepto: "Diseño del Plan Estratégico de Mitigación de Riesgos", fecha: "2025-09-09", importe: 1285750.00 },
+            { proyecto: projectNames[7], rubro: "Planificación Maestra y Control de Hitos", concepto: "Desarrollo del Cronograma Maestro Integrado para todos los proyectos de la Fase Inicial", fecha: "2025-10-09", importe: 1275000.00 },
+            { proyecto: projectNames[7], rubro: "Planificación Financiera y Marco de Gobernanza Presupuestal", concepto: "Diseño del Marco de Gobernanza de Gastos, incluyendo las políticas de autorización y los flujos de trabajo (...)", fecha: "2025-11-11", importe: 1265500.00 },
+            { proyecto: projectNames[6], rubro: "Planificación de la Infraestructura Tecnológica y Servicios Futuros", concepto: "Evaluación y Selección de la Plataforma Tecnológica para los futuros servicios de Telemedicina y monitoreo remoto", fecha: "2025-12-09", importe: 1250000.00 },
+            { proyecto: projectNames[3], rubro: "Análisis Financiero y Estrategia de Adquisición", concepto: "Formulación de la Estrategia de Adquisición recomendada por tipo de activo, validando el modelo híbrido", fecha: "2025-09-10", importe: 1245750.00 },
+            { proyecto: projectNames[6], rubro: "Diseño del Ecosistema de Soporte al Paciente", concepto: "Estructuración del Programa de Soporte Integral, detallando la interacción con nutricionistas y psicólogos", fecha: "2025-10-10", importe: 1230250.00 },
+            { proyecto: projectNames[0], rubro: "Análisis Epidemiológico y Justificación de Mercado", concepto: "Análisis de Factores de Riesgo y Estimación de Mercado Potencial para la Península de Yucatán.", fecha: "2025-11-12", importe: 1225500.00 },
+            { proyecto: projectNames[3], rubro: "Elaboración del Plan Maestro de Adquisiciones", concepto: "Consolidación del Plan Maestro de Adquisiciones, incluyendo presupuesto final y logística proyectada", fecha: "2025-12-10", importe: 1215000.00 },
+            { proyecto: projectNames[6], rubro: "Diseño del Ecosistema de Soporte al Paciente", concepto: "Definición del Mapa de Viaje del Paciente (Patient Journey Map) para la experiencia en la clínica", fecha: "2025-09-11", importe: 1210750.00 },
+            { proyecto: projectNames[3], rubro: "Definición de Especificaciones Técnicas y Catálogo de Equipamiento", concepto: "Elaboración del Catálogo de Equipamiento Core y de Soporte (...)", fecha: "2025-10-13", importe: 1205250.00 },
+            { proyecto: projectNames[5], rubro: "Manual de Procedimientos Administrativos", concepto: "Desarrollo de la Guía para el Manejo de Convenios con Aseguradoras", fecha: "2025-11-13", importe: 1190250.00 },
+            { proyecto: projectNames[3], rubro: "Definición de Especificaciones Técnicas y Catálogo de Equipamiento", concepto: "Determinación de las Especificaciones Técnicas para cada activo (...)", fecha: "2025-12-11", importe: 1195750.00 },
+            { proyecto: projectNames[0], rubro: "Diseño de la Propuesta de Valor Única (El Ecosistema RYSE)", concepto: "Diseño del Portafolio de Servicios de Valor Agregado (Soporte Nutricional, Psicológico y Educativo)", fecha: "2025-09-12", importe: 1180750.00 },
+            { proyecto: projectNames[2], rubro: "Elaboración del Paquete de Licitación para Construcción", concepto: "Redacción del Catálogo de Conceptos y Especificaciones Técnicas de la Obra", fecha: "2025-10-14", importe: 1175000.00 },
+            { proyecto: projectNames[5], rubro: "Plan de Mantenimiento de Equipos e Infraestructura", concepto: "Desarrollo del Programa de Mantenimiento para la Planta de Agua", fecha: "2025-11-14", importe: 1170250.00 },
+            { proyecto: projectNames[6], rubro: "Planificación de la Infraestructura Tecnológica y Servicios Futuros", concepto: "Creación de la Hoja de Ruta para la integración de la experiencia digital y presencial del paciente", fecha: "2025-12-12", importe: 1165000.00 },
+            { proyecto: projectNames[2], rubro: "Desarrollo del Proyecto Arquitectónico Ejecutivo", concepto: "Elaboración de la Memoria Descriptiva y el Programa Médico-Arquitectónico", fecha: "2025-09-15", importe: 1160500.00 },
+            { proyecto: projectNames[7], rubro: "Establecimiento del Marco de Gobierno del Proyecto", concepto: "Creación del Manual de Políticas para la Toma de Decisiones y Aprobaciones", fecha: "2025-10-15", importe: 1155250.00 },
+            { proyecto: projectNames[1], rubro: "Auditoría y Cumplimiento de Infraestructura Física (NOM-003-SSA3-2010)", concepto: "Dictamen de Cumplimiento Normativo sobre el Proyecto Arquitectónico y la Distribución de Áreas Obligatorias", fecha: "2025-11-17", importe: 1150750.00 },
+            { proyecto: projectNames[2], rubro: "Análisis Geoestratégico y Selección del Inmueble", concepto: "Informe Final con la Recomendación y Justificación de la Ubicación Seleccionada", fecha: "2025-12-15", importe: 1145000.00 },
+            { proyecto: projectNames[3], rubro: "Evaluación y Selección de Proveedores Estratégicos", concepto: "Análisis y Cuadro Comparativo de las Propuestas Técnicas y Económicas recibidas", fecha: "2025-09-16", importe: 1140250.00 },
+            { proyecto: projectNames[3], rubro: "Evaluación y Selección de Proveedores Estratégicos", concepto: "Selección y Nombramiento de los Proveedores Finalistas con los que se negociarán los contratos", fecha: "2025-10-16", importe: 1135000.00 },
+            { proyecto: projectNames[1], rubro: "Desarrollo e Implementación de Procesos Clínicos Críticos (NOM-003-SSA3-2010)", concepto: "Creación del Plan Maestro de Mantenimiento Preventivo y Correctivo", fecha: "2025-11-18", importe: 1130750.00 },
+            { proyecto: projectNames[0], rubro: "Diseño de la Propuesta de Valor Única (El Ecosistema RYSE)", concepto: "Plan de Sinergias Operativas entre la Unidad de Hemodiálisis y Servicios Complementarios", fecha: "2025-12-16", importe: 1125250.00 },
+            { proyecto: projectNames[0], rubro: "Modelo Financiero Preliminar", concepto: "Análisis del Punto de Equilibrio y Rentabilidad del Proyecto", fecha: "2025-09-17", importe: 1115750.00 },
+            { proyecto: projectNames[5], rubro: "Procedimientos de Calidad del Agua y Reprocesamiento de Filtros", concepto: "Formulación del Procedimiento Operativo para el Reprocesamiento de Dializadores", fecha: "2025-10-17", importe: 1110500.00 },
+            { proyecto: projectNames[5], rubro: "Procedimientos de Calidad del Agua y Reprocesamiento de Filtros", concepto: "Creación del Programa de Monitoreo de Calidad del Agua", fecha: "2025-11-19", importe: 1100250.00 },
+            { proyecto: projectNames[0], rubro: "Modelo Financiero Preliminar", concepto: "Informe de Recomendación Financiera sobre Adquisición de Activos (Compra vs. Arrendamiento)", fecha: "2025-12-17", importe: 1105000.00 },
+            { proyecto: projectNames[0], rubro: "Análisis FODA y Mitigación de Riesgos", concepto: "Identificación y Evaluación de Riesgos Clave (Mercado, Regulatorios, Operativos)", fecha: "2025-09-18", importe: 1095250.00 },
+            { proyecto: projectNames[5], rubro: "Protocolo Central del Proceso de Hemodiálisis", concepto: "Establecimiento de las Guías de Monitoreo y Actuación Clínica", fecha: "2025-10-20", importe: 1080750.00 },
+            { proyecto: projectNames[2], rubro: "Elaboración del Paquete de Licitación para Construcción", concepto: "Desarrollo del Modelo de Contrato de Obra", fecha: "2025-11-20", importe: 1085250.00 },
+            { proyecto: projectNames[5], rubro: "Manual de Bioseguridad y Control de Infecciones", concepto: "Diseño de Protocolos Específicos para la Prevención de Infecciones Cruzadas", fecha: "2025-12-18", importe: 1075000.00 },
+            { proyecto: projectNames[7], rubro: "Planificación Financiera y Marco de Gobernanza Presupuestal", concepto: "Creación del Tablero de Control Financiero y la estructura de los reportes de seguimiento presupuestal", fecha: "2025-09-19", importe: 1070250.00 },
+            { proyecto: projectNames[4], rubro: "Diseño Organizacional y Perfiles de Puesto Clave", concepto: "Elaboración del Organograma Funcional y el Modelo de Dotación de Personal para la clínica", fecha: "2025-10-21", importe: 1065750.00 },
+            { proyecto: projectNames[7], rubro: "Plan de Gestión de Riesgos y Calidad", concepto: "Desarrollo de los Planes de Mitigación y Contingencia", fecha: "2025-11-21", importe: 1060750.00 },
+            { proyecto: projectNames[3], rubro: "Elaboración del Plan Maestro de Adquisiciones", concepto: "Preparación de los Borradores de Contratos y Acuerdos Comerciales con los proveedores seleccionados", fecha: "2025-12-19", importe: 1055250.00 },
+            { proyecto: projectNames[4], rubro: "Estructuración de la Propuesta de Valor al Empleado", concepto: "Diseño del Tabulador Salarial y el Paquete de Prestaciones Superiores", fecha: "2025-09-22", importe: 1045500.00 },
+            { proyecto: projectNames[4], rubro: "Estructuración de la Propuesta de Valor al Empleado", concepto: "Formulación de la Estrategia de Desarrollo Profesional y Planes de Carrera (...)", fecha: "2025-10-22", importe: 1035250.00 },
+            { proyecto: projectNames[7], rubro: "Plan de Gestión de Riesgos y Calidad", concepto: "Creación del Plan de Aseguramiento de Calidad para todos los entregables de la Fase Inicial", fecha: "2025-11-24", importe: 1010000.00 },
+            { proyecto: projectNames[3], rubro: "Elaboración del Plan Maestro de Adquisiciones", concepto: "Diseño del Cronograma Detallado de Adquisiciones y Tiempos de Entrega proyectados", fecha: "2025-09-01", importe: 1005500.00 },
+            { proyecto: projectNames[3], rubro: "Evaluación y Selección de Proveedores Estratégicos", concepto: "Desarrollo y Emisión de la Solicitud de Propuestas (RFP) a proveedores pre-calificados", fecha: "2025-10-23", importe: 995750.00 },
+            { proyecto: projectNames[7], rubro: "Plan de Gestión de Riesgos y Calidad", concepto: "Elaboración de la Matriz de Riesgos Integral del Proyecto", fecha: "2025-11-25", importe: 990000.00 },
+            { proyecto: projectNames[0], rubro: "Análisis Competitivo y Posicionamiento Estratégico", concepto: "Mapeo y Análisis de la Matriz Competitiva en Mérida, Yucatán", fecha: "2025-10-01", importe: 982250.00 },
+            { proyecto: projectNames[0], rubro: "Análisis Competitivo y Posicionamiento Estratégico", concepto: "Benchmarking de Actores Clave y Modelos de Negocio en el Sector Diálisis (Nacional)", fecha: "2025-12-01", importe: 985750.00 },
+            { proyecto: projectNames[2], rubro: "Elaboración del Paquete de Licitación para Construcción", concepto: "Consolidación del Paquete de Licitación Completo para su Ejecución en 2026", fecha: "2025-09-23", importe: 975000.00 },
+            { proyecto: projectNames[5], rubro: "Plan de Mantenimiento de Equipos e Infraestructura", concepto: "Estructuración del Plan Maestro de Mantenimiento Preventivo", fecha: "2025-10-24", importe: 970750.00 },
+            { proyecto: projectNames[2], rubro: "Elaboración del Paquete de Licitación para Construcción", concepto: "Formulación de las Bases y el Cronograma para el Concurso de Licitación", fecha: "2025-11-26", importe: 965500.00 },
+            { proyecto: projectNames[5], rubro: "Manual de Bioseguridad y Control de Infecciones", concepto: "Elaboración del Manual de Bioseguridad y Precauciones Universales", fecha: "2025-12-02", importe: 960250.00 },
+            { proyecto: projectNames[4], rubro: "Diseño Organizacional y Perfiles de Puesto Clave", concepto: "Creación de los Perfiles de Puesto Normativos, asegurando el cumplimiento de las certificaciones (...)", fecha: "2025-09-24", importe: 955000.00 },
+            { proyecto: projectNames[1], rubro: "Desarrollo e Implementación de Procesos Clínicos Críticos (NOM-003-SSA3-2010)", concepto: "Formulación de las Políticas y Bitácoras para la Prevención y Control de Infecciones", fecha: "2025-10-27", importe: 950250.00 },
+            { proyecto: projectNames[3], rubro: "Definición de Especificaciones Técnicas y Catálogo de Equipamiento", concepto: "Creación del Documento de Requerimientos Técnicos para la Solicitud de Propuestas a proveedores", fecha: "2025-11-27", importe: 945500.00 },
+            { proyecto: projectNames[6], rubro: "Diseño del Ecosistema de Soporte al Paciente", concepto: "Creación del Currículo y los Materiales del Programa Educativo para pacientes y familias", fecha: "2025-12-03", importe: 940750.00 },
+            { proyecto: projectNames[2], rubro: "Análisis Geoestratégico y Selección del Inmueble", concepto: "Prospección y Evaluación de Propiedades Comerciales Viables", fecha: "2025-09-25", importe: 935250.00 },
+            { proyecto: projectNames[7], rubro: "Establecimiento del Marco de Gobierno del Proyecto", concepto: "Implementación de la Metodología de Gestión de Proyectos", fecha: "2025-10-28", importe: 930750.00 },
+            { proyecto: projectNames[2], rubro: "Análisis Geoestratégico y Selección del Inmueble", concepto: "Estudio Comparativo de Zonas de Interés en Mérida", fecha: "2025-11-28", importe: 925500.00 },
+            { proyecto: projectNames[4], rubro: "Elaboración del Plan Maestro de Reclutamiento y Onboarding", concepto: "Diseño del Proceso de Atracción y Selección de Talento (Fases, Canales de reclutamiento, Guías de entrevista)", fecha: "2025-12-04", importe: 920750.00 },
+            { proyecto: projectNames[0], rubro: "Diseño de la Propuesta de Valor Única (El Ecosistema RYSE)", concepto: "Definición de la Ruta del Paciente dentro del Ecosistema RYSE", fecha: "2025-09-26", importe: 915000.00 },
+            { proyecto: projectNames[5], rubro: "Protocolo Central del Proceso de Hemodiálisis", concepto: "Redacción del Procedimiento Operativo Estándar para Conexión y Desconexión", fecha: "2025-10-29", importe: 910000.00 },
+            { proyecto: projectNames[2], rubro: "Gestión de Permisos y Licencias de Construcción", concepto: "Gestoría y Seguimiento del Trámite para la Obtención de los Permisos de Obra", fecha: "2025-11-03", importe: 905250.00 },
+            { proyecto: projectNames[2], rubro: "Gestión de Permisos y Licencias de Construcción", concepto: "Integración del Expediente Técnico para la Solicitud de Licencias de Construcción Municipales", fecha: "2025-12-05", importe: 895500.00 },
+            { proyecto: projectNames[1], rubro: "Gestión del Trámite COFEPRIS-05-123-A", concepto: "Servicio de Seguimiento y Atención a Requerimientos de la Autoridad Sanitaria post-sometimiento", fecha: "2025-09-29", importe: 890250.00 },
+            { proyecto: projectNames[2], rubro: "Desarrollo del Proyecto Arquitectónico Ejecutivo", concepto: "Generación de Renders y Visualización 3D del Diseño Final de la Clínica", fecha: "2025-10-30", importe: 885000.00 },
+            { proyecto: projectNames[6], rubro: "Diseño del Ecosistema de Soporte al Paciente", concepto: "Elaboración del Manual de Estándares para el Ambiente Terapéu tico y la Hospitalidad en la clínica", fecha: "2025-11-04", importe: 880000.00 },
+            { proyecto: projectNames[5], rubro: "Gestión de Residuos y Sostenibilidad (\"Diálisis Verde\")", concepto: "Redacción del Plan de Manejo de RPBI", fecha: "2025-12-08", importe: 875250.00 },
+            { proyecto: projectNames[5], rubro: "Manual de Procedimientos Administrativos", concepto: "Estructuración del Flujo de Trabajo para Facturación y Cobranza", fecha: "2025-09-30", importe: 870000.00 },
+            { proyecto: projectNames[7], rubro: "Planificación Maestra y Control de Hitos", concepto: "Definición del Sistema de Seguimiento de Avances e Hitos Clave", fecha: "2025-10-31", importe: 865250.00 },
+            { proyecto: projectNames[5], rubro: "Manual de Procedimientos Administrativos", concepto: "Definición del Proceso de Admisión, Registro e Integración de Expedientes", fecha: "2025-11-05", importe: 860500.00 },
+            { proyecto: projectNames[4], rubro: "Estructuración de la Propuesta de Valor al Empleado", concepto: "Análisis Comparativo (Benchmark) de Compensación y Beneficios en el Sector Salud de Yucatán", fecha: "2025-12-09", importe: 850750.00 },
+            { proyecto: projectNames[4], rubro: "Estructuración de la Propuesta de Valor al Empleado", concepto: "Definición de los Pilares de la Cultura Organizacional y el Ambiente de Trabajo", fecha: "2025-09-01", importe: 840000.00 },
+            { proyecto: projectNames[5], rubro: "Gestión de la Cadena de Suministro y Control de Inventarios", concepto: "Diseño del Proceso de Requisición y Compra de Insumos", fecha: "2025-10-01", importe: 835250.00 },
+            { proyecto: projectNames[5], rubro: "Gestión de Residuos y Sostenibilidad (\"Diálisis Verde\")", concepto: "Diseño del Programa de Sostenibilidad y \"Diálisis Verde\"", fecha: "2025-11-06", importe: 815750.00 },
+            { proyecto: projectNames[4], rubro: "Diseño Organizacional y Perfiles de Puesto Clave", concepto: "Desarrollo de las Descripciones de Puesto para roles de soporte y enfocados en la experiencia del paciente", fecha: "2025-12-10", importe: 795250.00 },
+            { proyecto: projectNames[2], rubro: "Elaboración del Paquete de Licitación para Construcción", concepto: "Investigación y Preselección de un Padrón de Contratistas Calificados", fecha: "2025-09-02", importe: 785750.00 },
+            { proyecto: projectNames[3], rubro: "Evaluación y Selección de Proveedores Estratégicos", concepto: "Mapeo de Proveedores y Fabricantes clave en el mercado mexicano", fecha: "2025-10-02", importe: 765250.00 },
+            { proyecto: projectNames[5], rubro: "Manual de Procedimientos Administrativos", concepto: "Creación del Protocolo para la Programación y Gestión de Citas", fecha: "2025-11-07", importe: 760250.00 },
+            { proyecto: projectNames[1], rubro: "Desarrollo e Implementación de Procesos Clínicos Críticos (NOM-003-SSA3-2010)", concepto: "Documentación de los Protocolos de Seguridad del Paciente", fecha: "2025-12-11", importe: 750000.00 },
+            { proyecto: projectNames[4], rubro: "Elaboración del Plan Maestro de Reclutamiento y Onboarding", concepto: "Creación del Programa de Inducción (Onboarding) para la futura incorporación del personal a la clínica", fecha: "2025-09-03", importe: 740500.00 },
+            { proyecto: projectNames[5], rubro: "Protocolo Central del Proceso de Hemodiálisis", concepto: "Diagramación del Flujo de Atención al Paciente", fecha: "2025-10-03", importe: 730250.00 },
+            { proyecto: projectNames[1], rubro: "Validación de Perfiles y Certificaciones del Personal (NOM-003-SSA3-2010)", concepto: "Estructuración del Expediente Profesional del Responsable Sanitario", fecha: "2025-11-10", importe: 725500.00 },
+            { proyecto: projectNames[1], rubro: "Validación de Perfiles y Certificaciones del Personal (NOM-003-SSA3-2010)", concepto: "Elaboración de Perfiles de Puesto alineados a los Requisitos de la NOM-003-SSA3-2010", fecha: "2025-12-12", importe: 715000.00 },
+            { proyecto: projectNames[5], rubro: "Guías de Seguridad del Paciente", concepto: "Implementación del Protocolo de Seguridad del Paciente (Identificación y \"Tiempo Fuera\")", fecha: "2025-09-04", importe: 705000.00 },
+            { proyecto: projectNames[5], rubro: "Gestión de Residuos y Sostenibilidad (\"Diálisis Verde\")", concepto: "Establecimiento de las Rutas de Recolección y Disposición de Residuos", fecha: "2025-10-06", importe: 695000.00 },
+            { proyecto: projectNames[5], rubro: "Procedimientos de Calidad del Agua y Reprocesamiento de Filtros", concepto: "Determinación de los Criterios de Aceptación y Rechazo para Filtros", fecha: "2025-11-11", importe: 685750.00 },
+            { proyecto: projectNames[5], rubro: "Manual de Procedimientos Administrativos", concepto: "Formulación de la Política de Privacidad y Manejo de Datos", fecha: "2025-12-15", importe: 665500.00 },
+            { proyecto: projectNames[5], rubro: "Manual de Procedimientos Administrativos", concepto: "Establecimiento del Procedimiento de Atención y Servicio al Cliente", fecha: "2025-09-05", importe: 655000.00 },
+            { proyecto: projectNames[0], rubro: "Análisis FODA y Mitigación de Riesgos", concepto: "Elaboración de la Matriz de Análisis FODA (Fortalezas, Oportunidades, Debilidades, Amenazas)", fecha: "2025-10-07", importe: 650500.00 },
+            { proyecto: projectNames[5], rubro: "Gestión de la Cadena de Suministro y Control de Inventarios", concepto: "Implementación del Procedimiento de Recepción y Almacenamiento", fecha: "2025-11-12", importe: 640750.00 },
+            { proyecto: projectNames[5], rubro: "Gestión de la Cadena de Suministro y Control de Inventarios", concepto: "Creación del Sistema de Control de Inventarios", fecha: "2025-12-16", importe: 630000.00 },
+            { proyecto: projectNames[5], rubro: "Gestión de la Cadena de Suministro y Control de Inventarios", concepto: "Formulación de la Política de Manejo de Caducidades y Lotes", fecha: "2025-09-08", importe: 620500.00 },
+            { proyecto: projectNames[7], rubro: "Planificación Maestra y Control de Hitos", concepto: "Creación de los Formatos de Reporte de Estatus para la Dirección", fecha: "2025-10-08", importe: 585500.00 },
+            { proyecto: projectNames[5], rubro: "Procedimientos de Calidad del Agua y Reprocesamiento de Filtros", concepto: "Diseño de las Bitácoras de Registro y Trazabilidad", fecha: "2025-11-13", importe: 550250.00 },
+            { proyecto: projectNames[1], rubro: "Validación de Perfiles y Certificaciones del Personal (NOM-003-SSA3-2010)", concepto: "Emisión del Informe de Cumplimiento de la Plantilla de Personal Sanitario", fecha: "2025-12-17", importe: 520750.00 },
+            { proyecto: projectNames[1], rubro: "Validación de Perfiles y Certificaciones del Personal (NOM-003-SSA3-2010)", concepto: "Revisión y Cotejo de Credenciales del Equipo de Enfermería (Títulos, Cédulas, Constancias)", fecha: "2025-09-09", importe: 510250.00 },
+            { proyecto: projectNames[1], rubro: "Auditoría y Cumplimiento de Infraestructura Física (NOM-003-SSA3-2010)", concepto: "Checklist de Verificación de Requisitos de Infraestructura para la Unidad de Hemodiálisis", fecha: "2025-10-09", importe: 495000.00 },
+            { proyecto: projectNames[1], rubro: "Gestión del Trámite COFEPRIS-05-123-A", concepto: "Administración del Pago de Derechos y Presentación del Trámite en la Plataforma Digital", fecha: "2025-11-14", importe: 485500.00 },
+            { proyecto: projectNames[5], rubro: "Plan de Mantenimiento de Equipos e Infraestructura", concepto: "Inventariado y Codificación de Activos para el Plan", fecha: "2025-12-18", importe: 475000.00 },
+            { proyecto: projectNames[5], rubro: "Plan de Mantenimiento de Equipos e Infraestructura", concepto: "Creación del Formato de Bitácoras de Mantenimiento y Servicio", fecha: "2025-09-10", importe: 450750.00 },
+            { proyecto: projectNames[5], rubro: "Plan de Mantenimiento de Equipos e Infraestructura", concepto: "Creación del Formato de Bitácoras de Mantenimiento y Servicio", fecha: "2025-10-10", importe: 450500.00 }
+        ];
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            let projectsChart = null;
+            let monthlySpendChart = null;
+
+            const currencyFormatter = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
+            const dateFormatter = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
+
+            // --- Lógica del Modal ---
+            const projectsCard = document.getElementById('projects-card');
+            const projectsModal = document.getElementById('projects-modal');
+            const modalContent = projectsModal.querySelector('div');
+            const closeModalButton = document.getElementById('close-modal-btn');
+            const projectsList = document.getElementById('projects-list');
+
+            function openModal() {
+                // Añadir un item "Mostrar Todos" al principio de la lista
+                const projectItems = projectNames.map(name => `<li class="project-list-item" data-project-name="${name}">${name}</li>`).join('');
+                const showAllItem = `<li class="project-list-item font-semibold text-blue-600" data-project-name="all">Mostrar Todos los Proyectos</li>`;
+                projectsList.innerHTML = `<ul class="space-y-1">${showAllItem}${projectItems}</ul>`;
+
+                projectsModal.classList.remove('hidden');
+                setTimeout(() => { // Permite que el navegador pinte el 'hidden' removido antes de animar
+                     modalContent.classList.remove('scale-95', 'opacity-0');
+                }, 10);
+            }
+            function closeModal() {
+                 modalContent.classList.add('scale-95', 'opacity-0');
+                 setTimeout(() => {
+                    projectsModal.classList.add('hidden');
+                 }, 300); // Coincide con la duración de la transición
+            }
+
+            projectsCard.addEventListener('click', openModal);
+            closeModalButton.addEventListener('click', closeModal);
+            projectsModal.addEventListener('click', (e) => {
+                if (e.target === projectsModal) {
+                    closeModal();
+                }
+            });
+
+            projectsList.addEventListener('click', (e) => {
+                const item = e.target.closest('.project-list-item');
+                if (item) {
+                    const selectedProject = item.getAttribute('data-project-name');
+                    renderDashboard(projectNames, conceptsData, selectedProject);
+                    closeModal();
+                }
+            });
+
+
+            // --- Función para renderizar el dashboard ---
+            function renderDashboard(projects, concepts, selectedProject = 'all') {
+                const tableBody = document.getElementById('concepts-table-body');
+                const projectChartCanvas = document.getElementById('projectsChart');
+                const monthlyChartCanvas = document.getElementById('monthlyChart');
+
+                if (!tableBody || !projectChartCanvas || !monthlyChartCanvas) return;
+
+                // --- Renderizar Tabla ---
+                const filteredConcepts = selectedProject === 'all'
+                    ? concepts
+                    : concepts.filter(c => c.proyecto === selectedProject);
+
+                document.getElementById('project-count').textContent = projects.length;
+
+                tableBody.innerHTML = ''; 
+
+                if (filteredConcepts.length === 0) {
+                    const placeholderHTML = `
+                        <tr>
+                            <td colspan="5" class="text-center p-8 text-gray-500">
+                                <p>No hay conceptos para mostrar.</p>
+                            </td>
+                        </tr>`;
+                    tableBody.innerHTML = placeholderHTML;
+                } else {
+                    filteredConcepts.forEach(item => {
+                        const row = document.createElement('tr');
+                        row.className = 'hover:bg-gray-100';
+                        const formattedAmount = currencyFormatter.format(item.importe);
+                        const utcDate = new Date(item.fecha + 'T00:00:00Z');
+                        const formattedDate = dateFormatter.format(utcDate);
+
+                        row.innerHTML = `
+                            <td class="p-4 font-medium text-gray-800">${item.proyecto}</td>
+                            <td class="p-4 text-gray-600">${item.rubro}</td>
+                            <td class="p-4 text-gray-600">${item.concepto}</td>
+                            <td class="p-4 text-gray-900 font-semibold text-right">${formattedAmount}</td>
+                            <td class="p-4 text-gray-600 text-center">${formattedDate}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                }
+                
+                // --- Actualizar KPIs ---
+                const absoluteTotal = concepts.reduce((sum, item) => sum + item.importe, 0);
+                document.getElementById('total-amount').textContent = currencyFormatter.format(absoluteTotal);
+                
+                const filteredTotal = filteredConcepts.reduce((sum, item) => sum + item.importe, 0);
+                const projectTotalAmountEl = document.getElementById('project-total-amount');
+                const projectTotalAmountLabelEl = document.getElementById('project-total-amount-label');
+
+                projectTotalAmountEl.textContent = currencyFormatter.format(filteredTotal);
+                 if(selectedProject === 'all') {
+                    projectTotalAmountLabelEl.textContent = 'Importe Total General';
+                } else {
+                    projectTotalAmountLabelEl.textContent = 'Importe del Proyecto';
+                }
+
+                const indicator = document.getElementById('current-project-indicator');
+                if(selectedProject === 'all') {
+                    indicator.innerHTML = `<p class="text-gray-500">Mostrando todos los conceptos</p>`;
+                } else {
+                    indicator.innerHTML = `<p class="text-gray-500">Proyecto seleccionado: <span class="font-bold text-blue-600">${selectedProject}</span></p>`;
+                }
+
+                const averageAmount = filteredConcepts.length > 0 ? filteredTotal / filteredConcepts.length : 0;
+                document.getElementById('average-amount').textContent = currencyFormatter.format(averageAmount);
+            
+                // --- Renderizar Gráfico de Barras ---
+                if (projectsChart) {
+                    projectsChart.destroy();
+                }
+
+                let barChartLabels = [];
+                let barChartData = [];
+                let barFullLabels = [];
+                const chartTitleEl = document.getElementById('chart-title');
+
+                if (selectedProject === 'all') {
+                    chartTitleEl.textContent = 'Inversión por Proyecto';
+                    const projectTotals = projects.map(projName => ({
+                        name: projName,
+                        total: concepts.filter(c => c.proyecto === projName).reduce((sum, item) => sum + item.importe, 0)
+                    }));
+                    barChartLabels = projectTotals.map(p => p.name.substring(0, 20) + '...'); 
+                    barFullLabels = projectTotals.map(p => p.name);
+                    barChartData = projectTotals.map(p => p.total);
+                } else {
+                    chartTitleEl.textContent = `Desglose por Rubro`;
+                    const rubroTotals = filteredConcepts.reduce((acc, concept) => {
+                        if (!acc[concept.rubro]) {
+                            acc[concept.rubro] = 0;
+                        }
+                        acc[concept.rubro] += concept.importe;
+                        return acc;
+                    }, {});
+                    barChartLabels = Object.keys(rubroTotals);
+                    barFullLabels = barChartLabels;
+                    barChartData = Object.values(rubroTotals);
+                }
+
+                const ctxBar = projectChartCanvas.getContext('2d');
+                projectsChart = new Chart(ctxBar, {
+                    type: 'bar',
+                    data: {
+                        labels: barChartLabels,
+                        datasets: [{
+                            label: 'Importe Total',
+                            data: barChartData,
+                            backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: { color: '#4b5563', callback: (value) => currencyFormatter.format(value).replace('.00', '') },
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            },
+                            x: {
+                                ticks: { color: '#4b5563' },
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    title: (context) => barFullLabels[context[0].dataIndex],
+                                    label: (context) => `Importe Total: ${currencyFormatter.format(context.parsed.y)}`
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // --- Renderizar Gráfico de Líneas Mensual ---
+                if (monthlySpendChart) {
+                    monthlySpendChart.destroy();
+                }
+                const monthlyTotals = filteredConcepts.reduce((acc, concept) => {
+                    const monthYear = concept.fecha.substring(0, 7); // "YYYY-MM"
+                    if (!acc[monthYear]) {
+                        acc[monthYear] = 0;
+                    }
+                    acc[monthYear] += concept.importe;
+                    return acc;
+                }, {});
+
+                const sortedMonths = Object.keys(monthlyTotals).sort();
+
+                const monthlyLabels = sortedMonths.map(monthYear => {
+                    const [year, month] = monthYear.split('-');
+                    const date = new Date(year, parseInt(month) - 1, 1);
+                     return new Intl.DateTimeFormat('es-ES', { month: 'short', year: 'numeric' }).format(date);
+                });
+                const monthlyData = sortedMonths.map(month => monthlyTotals[month]);
+                
+                const ctxLine = monthlyChartCanvas.getContext('2d');
+                const gradient = ctxLine.createLinearGradient(0, 0, 0, 300);
+                gradient.addColorStop(0, 'rgba(129, 140, 248, 0.5)');
+                gradient.addColorStop(1, 'rgba(129, 140, 248, 0)');
+
+
+                monthlySpendChart = new Chart(ctxLine, {
+                    type: 'line',
+                    data: {
+                        labels: monthlyLabels,
+                        datasets: [{
+                            label: 'Gasto Mensual',
+                            data: monthlyData,
+                            borderColor: 'rgba(79, 70, 229, 1)',
+                            backgroundColor: gradient,
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+                            pointRadius: 4,
+                            tension: 0.3,
+                            fill: true
+                        }]
+                    },
+                     options: {
+                        maintainAspectRatio: false,
+                        responsive: true,
+                        scales: {
+                           y: {
+                                beginAtZero: true,
+                                ticks: { color: '#4b5563', callback: (value) => currencyFormatter.format(value).replace('.00', '') },
+                                grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                            },
+                            x: {
+                                ticks: { color: '#4b5563' },
+                                grid: { display: false }
+                            }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                     label: (context) => `Gasto Total: ${currencyFormatter.format(context.parsed.y)}`
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+           // Carga inicial
+           renderDashboard(projectNames, conceptsData, 'all');
+        });
+    </script>
+</body>
+</html>
+
